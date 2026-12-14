@@ -1,0 +1,962 @@
+{
+  "info": {
+    "_postman_id": "24f014f1-e993-4704-8fe5-e3da1f5217c4",
+    "name": "Gestión de carreras",
+    "description": "Colección de pruebas de la API REST de carreras (Spring Boot + H2). Ejecutar en orden con el Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "carreraId",
+      "value": "11"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CRUD básico",
+      "item": [
+        {
+          "name": "01 - Crear carrera (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Incluye encabezado Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"carreraId\", j.id);",
+                  "pm.test(\"Código CAR-0000 y estado activo\", () => { pm.expect(j.codigo).to.match(/^CAR-\\d{4}$/); pm.expect(j.estado).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras"
+              ]
+            },
+            "description": "Registra una carrera nueva. Se espera 201 Created, encabezado Location y el ID generado, el código CAR-000X y estado true.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ingeniería en Ciberseguridad\",\n  \"facultad\": \"Facultad de Ciencias de la Computación\",\n  \"modalidad\": \"HIBRIDA\",\n  \"duracionSemestres\": 8,\n  \"fechaCreacion\": \"2024-02-01\",\n  \"costoMatricula\": 230.0,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02 - Listar carreras (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve un arreglo con 10 o más carreras\", () => pm.expect(pm.response.json().length).to.be.at.least(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras"
+              ]
+            },
+            "description": "Lista todas las carreras. Deben aparecer al menos las 10 carreras cargadas al iniciar más la creada."
+          }
+        },
+        {
+          "name": "03 - Consultar carrera por ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Coincide el ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"carreraId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "Consulta la carrera creada en el paso 1 usando el ID guardado en la variable carreraId."
+          }
+        },
+        {
+          "name": "04 - Actualizar completamente (PUT) (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Duración 9 y costo 240\", () => { const j = pm.response.json(); pm.expect(j.duracionSemestres).to.eql(9); pm.expect(j.costoMatricula).to.eql(240); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "PUT con el cuerpo completo: cambia duración a 9 semestres y costo a 240.00.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ingeniería en Ciberseguridad\",\n  \"facultad\": \"Facultad de Ciencias de la Computación\",\n  \"modalidad\": \"HIBRIDA\",\n  \"duracionSemestres\": 9,\n  \"fechaCreacion\": \"2024-02-01\",\n  \"costoMatricula\": 240.0,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. PUT vs PATCH",
+      "item": [
+        {
+          "name": "05 - PUT incompleto (rechazado) (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "PUT exige el recurso completo: al enviar solo un atributo, Bean Validation responde 400 con el detalle de los campos faltantes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracionSemestres\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "06 - PATCH de un atributo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Costo cambió y duración se conserva (9)\", () => { const j = pm.response.json(); pm.expect(j.costoMatricula).to.eql(199.99); pm.expect(j.duracionSemestres).to.eql(9); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "PATCH modifica únicamente costoMatricula (199.99); los demás atributos conservan su valor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"costoMatricula\": 199.99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07 - PATCH de varios atributos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tres atributos cambiaron y el nombre se conserva\", () => { const j = pm.response.json(); pm.expect(j.duracionSemestres).to.eql(10); pm.expect(j.modalidad).to.eql(\"EN_LINEA\"); pm.expect(j.costoMatricula).to.eql(210.5); pm.expect(j.nombre).to.eql(\"Ingeniería en Ciberseguridad\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "PATCH modifica tres atributos a la vez (duración, modalidad y costo); nombre y facultad no cambian.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracionSemestres\": 10,\n  \"modalidad\": \"EN_LINEA\",\n  \"costoMatricula\": 210.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Consultas",
+      "item": [
+        {
+          "name": "08 - Consultar carreras activas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Todas están activas\", () => pm.response.json().forEach(c => pm.expect(c.estado).to.eql(true)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/activos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "activos"
+              ]
+            },
+            "description": "Devuelve solo las carreras con estado true."
+          }
+        },
+        {
+          "name": "09 - Contar carreras (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"El total es un número\", () => pm.expect(pm.response.json()).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/total",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "total"
+              ]
+            },
+            "description": "Devuelve el total de registros almacenados."
+          }
+        },
+        {
+          "name": "10 - Buscar por nombre (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Hay al menos un resultado\", () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/buscar?valor=sistemas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "valor",
+                  "value": "sistemas"
+                }
+              ]
+            },
+            "description": "Busca carreras cuyo nombre contenga el texto 'sistemas' (sin distinguir mayúsculas)."
+          }
+        },
+        {
+          "name": "11 - Filtrar por modalidad (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Todas son EN_LINEA\", () => pm.response.json().forEach(c => pm.expect(c.modalidad).to.eql(\"EN_LINEA\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/filtrar?criterio=EN_LINEA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "filtrar"
+              ],
+              "query": [
+                {
+                  "key": "criterio",
+                  "value": "EN_LINEA"
+                }
+              ]
+            },
+            "description": "Filtra las carreras de modalidad EN_LINEA."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Casos de error",
+      "item": [
+        {
+          "name": "12 - Consultar ID inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "999999"
+              ]
+            },
+            "description": "Consulta un ID que no existe; el manejador de excepciones responde 404."
+          }
+        },
+        {
+          "name": "13 - Crear con nombre duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras"
+              ]
+            },
+            "description": "Regla de negocio 1: el nombre debe ser único. Se repite 'Sistemas de Información' (carga inicial) y se espera 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sistemas de Información\",\n  \"facultad\": \"Facultad de Ciencias de la Computación\",\n  \"modalidad\": \"HIBRIDA\",\n  \"duracionSemestres\": 8,\n  \"fechaCreacion\": \"2024-02-01\",\n  \"costoMatricula\": 230.0,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "14 - PATCH con nombre duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "La regla de nombre único también se aplica en PATCH. Se espera 409 y no se modifica el registro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ingeniería de Software\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "15 - Crear con duración inválida (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras"
+              ]
+            },
+            "description": "Bean Validation: duracionSemestres = 20 supera el máximo (12). Se espera 400 con detalle del campo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Carrera Prueba Validación\",\n  \"facultad\": \"Facultad de Ciencias de la Computación\",\n  \"modalidad\": \"HIBRIDA\",\n  \"duracionSemestres\": 20,\n  \"fechaCreacion\": \"2024-02-01\",\n  \"costoMatricula\": 230.0,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "16 - Crear con fecha futura (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras"
+              ]
+            },
+            "description": "Regla de negocio 3: la fecha de creación no puede ser posterior a hoy. Se envía 2099-01-01 y se espera 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Carrera Prueba Fecha\",\n  \"facultad\": \"Facultad de Ciencias de la Computación\",\n  \"modalidad\": \"HIBRIDA\",\n  \"duracionSemestres\": 8,\n  \"fechaCreacion\": \"2099-01-01\",\n  \"costoMatricula\": 230.0,\n  \"estado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17 - PATCH con valor inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "PATCH también valida los atributos enviados: duracionSemestres = 99 produce 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracionSemestres\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "18 - PATCH sin atributos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "Un PATCH con cuerpo vacío {} no tiene nada que modificar y responde 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "19 - Filtrar con criterio inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/filtrar?criterio=XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "filtrar"
+              ],
+              "query": [
+                {
+                  "key": "criterio",
+                  "value": "XYZ"
+                }
+              ]
+            },
+            "description": "El criterio debe ser PRESENCIAL, EN_LINEA o HIBRIDA; con 'XYZ' se espera 400."
+          }
+        },
+        {
+          "name": "20 - Eliminar carrera activa (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "Regla de negocio 2: una carrera activa no puede eliminarse. Se espera 409 y el registro permanece."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Estado y eliminación",
+      "item": [
+        {
+          "name": "21 - Inactivar carrera (PATCH estado) (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Estado false\", () => pm.expect(pm.response.json().estado).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "PATCH solo del campo estado = false para inactivar la carrera.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "22 - Activos excluye la inactiva (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get(\"carreraId\"));",
+                  "pm.test(\"No incluye la carrera inactiva\", () => pm.expect(pm.response.json().some(c => c.id === id)).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/activos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "activos"
+              ]
+            },
+            "description": "Comprueba que la carrera inactivada ya no aparece en /activos."
+          }
+        },
+        {
+          "name": "23 - Eliminar carrera inactiva (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "Con la carrera inactiva, DELETE responde 204 No Content (sin cuerpo)."
+          }
+        },
+        {
+          "name": "24 - Consultar la carrera eliminada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/{{carreraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carreras",
+                "{{carreraId}}"
+              ]
+            },
+            "description": "Confirma que el registro eliminado ya no existe: 404."
+          }
+        }
+      ]
+    }
+  ]
+}
