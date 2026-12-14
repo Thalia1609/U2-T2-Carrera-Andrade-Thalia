@@ -1,0 +1,11 @@
+$kind: http-request
+description: El criterio debe ser PRESENCIAL, EN_LINEA o HIBRIDA; con 'XYZ' se espera 400.
+url: "{{baseUrl}}/api/carreras/filtrar?criterio=XYZ"
+method: GET
+queryParams:
+  criterio: XYZ
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 8000

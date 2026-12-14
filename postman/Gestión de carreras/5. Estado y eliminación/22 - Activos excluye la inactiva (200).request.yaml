@@ -1,0 +1,12 @@
+$kind: http-request
+description: Comprueba que la carrera inactivada ya no aparece en /activos.
+url: "{{baseUrl}}/api/carreras/activos"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      const id = Number(pm.collectionVariables.get("carreraId"));
+      pm.test("No incluye la carrera inactiva", () => pm.expect(pm.response.json().some(c => c.id === id)).to.eql(false));
+    language: text/javascript
+order: 2000

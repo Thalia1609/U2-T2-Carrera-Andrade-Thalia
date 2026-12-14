@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Regla de negocio 1: el nombre debe ser único. Se repite 'Sistemas de Información' (carga inicial) y se espera 409."
+url: "{{baseUrl}}/api/carreras"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Sistemas de Información",
+      "facultad": "Facultad de Ciencias de la Computación",
+      "modalidad": "HIBRIDA",
+      "duracionSemestres": 8,
+      "fechaCreacion": "2024-02-01",
+      "costoMatricula": 230.0,
+      "estado": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 409", () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 2000

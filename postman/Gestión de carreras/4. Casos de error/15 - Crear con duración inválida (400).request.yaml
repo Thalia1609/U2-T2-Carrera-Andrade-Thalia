@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Bean Validation: duracionSemestres = 20 supera el máximo (12). Se espera 400 con detalle del campo."
+url: "{{baseUrl}}/api/carreras"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Carrera Prueba Validación",
+      "facultad": "Facultad de Ciencias de la Computación",
+      "modalidad": "HIBRIDA",
+      "duracionSemestres": 20,
+      "fechaCreacion": "2024-02-01",
+      "costoMatricula": 230.0,
+      "estado": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 4000

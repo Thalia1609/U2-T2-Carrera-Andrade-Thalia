@@ -1,0 +1,21 @@
+$kind: http-request
+description: PATCH modifica tres atributos a la vez (duración, modalidad y costo); nombre y facultad no cambian.
+url: "{{baseUrl}}/api/carreras/{{carreraId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "duracionSemestres": 10,
+      "modalidad": "EN_LINEA",
+      "costoMatricula": 210.5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Tres atributos cambiaron y el nombre se conserva", () => { const j = pm.response.json(); pm.expect(j.duracionSemestres).to.eql(10); pm.expect(j.modalidad).to.eql("EN_LINEA"); pm.expect(j.costoMatricula).to.eql(210.5); pm.expect(j.nombre).to.eql("Ingeniería en Ciberseguridad"); });
+    language: text/javascript
+order: 3000

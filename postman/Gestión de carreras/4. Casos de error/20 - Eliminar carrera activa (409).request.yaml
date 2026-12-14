@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Regla de negocio 2: una carrera activa no puede eliminarse. Se espera 409 y el registro permanece."
+url: "{{baseUrl}}/api/carreras/{{carreraId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 409", () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 9000

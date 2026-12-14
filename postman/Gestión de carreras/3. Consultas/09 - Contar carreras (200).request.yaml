@@ -1,0 +1,11 @@
+$kind: http-request
+description: Devuelve el total de registros almacenados.
+url: "{{baseUrl}}/api/carreras/total"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("El total es un número", () => pm.expect(pm.response.json()).to.be.a("number"));
+    language: text/javascript
+order: 2000

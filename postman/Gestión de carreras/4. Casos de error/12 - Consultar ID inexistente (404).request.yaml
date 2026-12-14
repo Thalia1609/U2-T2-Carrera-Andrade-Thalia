@@ -1,0 +1,9 @@
+$kind: http-request
+description: Consulta un ID que no existe; el manejador de excepciones responde 404.
+url: "{{baseUrl}}/api/carreras/999999"
+method: GET
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 1000

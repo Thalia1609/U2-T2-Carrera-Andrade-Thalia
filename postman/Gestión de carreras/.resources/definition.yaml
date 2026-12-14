@@ -1,0 +1,5 @@
+$kind: collection
+description: Colección de pruebas de la API REST de carreras (Spring Boot + H2). Ejecutar en orden con el Collection Runner.
+variables:
+  baseUrl: http://localhost:8080
+  carreraId: "11"

@@ -1,0 +1,19 @@
+$kind: http-request
+description: PATCH modifica únicamente costoMatricula (199.99); los demás atributos conservan su valor.
+url: "{{baseUrl}}/api/carreras/{{carreraId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "costoMatricula": 199.99
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Costo cambió y duración se conserva (9)", () => { const j = pm.response.json(); pm.expect(j.costoMatricula).to.eql(199.99); pm.expect(j.duracionSemestres).to.eql(9); });
+    language: text/javascript
+order: 2000

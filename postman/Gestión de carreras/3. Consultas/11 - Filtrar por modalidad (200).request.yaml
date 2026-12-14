@@ -1,0 +1,13 @@
+$kind: http-request
+description: Filtra las carreras de modalidad EN_LINEA.
+url: "{{baseUrl}}/api/carreras/filtrar?criterio=EN_LINEA"
+method: GET
+queryParams:
+  criterio: EN_LINEA
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Todas son EN_LINEA", () => pm.response.json().forEach(c => pm.expect(c.modalidad).to.eql("EN_LINEA")));
+    language: text/javascript
+order: 4000

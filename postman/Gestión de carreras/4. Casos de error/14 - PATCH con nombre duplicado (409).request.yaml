@@ -1,0 +1,17 @@
+$kind: http-request
+description: La regla de nombre único también se aplica en PATCH. Se espera 409 y no se modifica el registro.
+url: "{{baseUrl}}/api/carreras/{{carreraId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Ingeniería de Software"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 409", () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,11 @@
+$kind: http-request
+description: Consulta la carrera creada en el paso 1 usando el ID guardado en la variable carreraId.
+url: "{{baseUrl}}/api/carreras/{{carreraId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Coincide el ID", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get("carreraId"))));
+    language: text/javascript
+order: 3000

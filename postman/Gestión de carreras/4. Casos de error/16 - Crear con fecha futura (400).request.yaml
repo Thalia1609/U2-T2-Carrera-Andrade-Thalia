@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Regla de negocio 3: la fecha de creación no puede ser posterior a hoy. Se envía 2099-01-01 y se espera 400."
+url: "{{baseUrl}}/api/carreras"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Carrera Prueba Fecha",
+      "facultad": "Facultad de Ciencias de la Computación",
+      "modalidad": "HIBRIDA",
+      "duracionSemestres": 8,
+      "fechaCreacion": "2099-01-01",
+      "costoMatricula": 230.0,
+      "estado": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 5000

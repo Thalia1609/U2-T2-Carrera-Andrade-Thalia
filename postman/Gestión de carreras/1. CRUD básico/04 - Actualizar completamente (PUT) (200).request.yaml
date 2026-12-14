@@ -1,0 +1,25 @@
+$kind: http-request
+description: "PUT con el cuerpo completo: cambia duración a 9 semestres y costo a 240.00."
+url: "{{baseUrl}}/api/carreras/{{carreraId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Ingeniería en Ciberseguridad",
+      "facultad": "Facultad de Ciencias de la Computación",
+      "modalidad": "HIBRIDA",
+      "duracionSemestres": 9,
+      "fechaCreacion": "2024-02-01",
+      "costoMatricula": 240.0,
+      "estado": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Duración 9 y costo 240", () => { const j = pm.response.json(); pm.expect(j.duracionSemestres).to.eql(9); pm.expect(j.costoMatricula).to.eql(240); });
+    language: text/javascript
+order: 4000

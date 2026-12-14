@@ -1,0 +1,28 @@
+$kind: http-request
+description: Registra una carrera nueva. Se espera 201 Created, encabezado Location y el ID generado, el código CAR-000X y estado true.
+url: "{{baseUrl}}/api/carreras"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Ingeniería en Ciberseguridad",
+      "facultad": "Facultad de Ciencias de la Computación",
+      "modalidad": "HIBRIDA",
+      "duracionSemestres": 8,
+      "fechaCreacion": "2024-02-01",
+      "costoMatricula": 230.0,
+      "estado": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 201", () => pm.response.to.have.status(201));
+      pm.test("Incluye encabezado Location", () => pm.response.to.have.header("Location"));
+      const j = pm.response.json();
+      pm.collectionVariables.set("carreraId", j.id);
+      pm.test("Código CAR-0000 y estado activo", () => { pm.expect(j.codigo).to.match(/^CAR-\d{4}$/); pm.expect(j.estado).to.eql(true); });
+    language: text/javascript
+order: 1000
